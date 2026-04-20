@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Career Cortex</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0d14;--sidebar:#0f1320;--surface:#141929;--surface2:#1c2438;
+  --accent:#00d4a0;--accent2:#6c63ff;--gold:#f0b842;
+  --text:#e8eaf0;--muted:#6b7490;--border:#1e2540;
+  --user-bubble:#1a2a4a;--ai-bubble:#0f1a2e;--danger:#e05c6a;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden}
+
+/* ── SETTINGS MODAL ── */
+#settingsModal{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:900;display:none;align-items:center;justify-content:center;padding:24px}
+#settingsModal.open{display:flex}
+.settings-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto}
+.settings-hd{padding:22px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.settings-hd-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700}
+.settings-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:2px 8px;border-radius:6px;transition:all .15s}
+.settings-close:hover{background:var(--surface2);color:var(--text)}
+.settings-body{padding:20px 24px}
+.s-section{margin-bottom:24px}
+.s-section:last-child{margin-bottom:0}
+.s-label{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.s-row{margin-bottom:14px}
+.s-row:last-child{margin-bottom:0}
+.s-field-label{font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:500}
+.s-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s}
+.s-input:focus{border-color:rgba(0,212,160,.5)}
+.s-input::placeholder{color:var(--muted)}
+textarea.s-input{resize:vertical;min-height:90px;line-height:1.6}
+.s-hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+.s-hint a{color:var(--accent);text-decoration:none}
+.s-hint a:hover{text-decoration:underline}
+.btn-save{width:100%;background:linear-gradient(135deg,var(--accent),#00b88a);color:#000;border:none;border-radius:10px;padding:12px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:4px}
+.btn-save:hover{opacity:.9}
+.btn-danger{width:100%;background:rgba(224,92,106,.08);color:var(--danger);border:1px solid rgba(224,92,106,.2);border-radius:10px;padding:11px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s}
+.btn-danger:hover{background:rgba(224,92,106,.16)}
+.persona-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ppill{padding:5px 11px;border-radius:50px;border:1px solid var(--border);font-size:12px;color:var(--muted);cursor:pointer;transition:all .15s;background:var(--surface2)}
+.ppill:hover,.ppill.on{border-color:var(--accent);color:var(--accent);background:rgba(0,212,160,.08)}
+
+/* ── SIDEBAR ── */
+#sidebar{width:260px;min-width:260px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-header{padding:20px 14px 12px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;font-weight:800;font-family:'Syne',sans-serif;flex-shrink:0}
+.logo-text{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;line-height:1.2}
+.logo-text span{display:block;font-size:10.5px;color:var(--muted);font-weight:400;font-family:'DM Sans',sans-serif}
+.new-chat-btn{width:100%;background:linear-gradient(135deg,var(--accent),#00b88a);color:#000;border:none;border-radius:10px;padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .2s}
+.new-chat-btn:hover{opacity:.9;transform:translateY(-1px)}
+.new-chat-btn svg{width:13px;height:13px}
+.chat-history{flex:1;overflow-y:auto;padding:10px 8px}
+.history-label{font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;padding:4px 6px 8px;font-weight:600}
+.history-item{padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;transition:background .15s;display:flex;align-items:center;gap:8px}
+.history-item:hover{background:var(--surface2)}
+.history-item.active{background:var(--surface2);border-left:2px solid var(--accent)}
+.history-item svg{width:13px;height:13px;color:var(--muted);flex-shrink:0}
+.history-item-text{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item.active .history-item-text{color:var(--text)}
+.no-history{font-size:12px;color:var(--muted);text-align:center;padding:20px 10px;line-height:1.6}
+.sidebar-footer{padding:10px 8px;border-top:1px solid var(--border)}
+.sb-footer-btns{display:flex;gap:6px;margin-bottom:8px}
+.sb-icon-btn{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;padding:8px 6px;font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;font-family:'DM Sans',sans-serif}
+.sb-icon-btn:hover{color:var(--text);border-color:rgba(255,255,255,.15)}
+.sb-icon-btn svg{width:13px;height:13px;flex-shrink:0}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;font-family:'Syne',sans-serif;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600}
+.user-tag{font-size:11px;color:var(--accent);font-weight:500}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── WELCOME ── */
+#welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;overflow-y:auto}
+.welcome-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,160,.1);border:1px solid rgba(0,212,160,.2);border-radius:50px;padding:5px 14px;font-size:12px;color:var(--accent);font-weight:600;margin-bottom:24px;letter-spacing:.02em}
+.welcome-badge span{width:6px;height:6px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.welcome-title{font-family:'Playfair Display',serif;font-size:44px;font-weight:800;text-align:center;line-height:1.15;margin-bottom:12px;background:linear-gradient(135deg,#fff 30%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.welcome-name{-webkit-text-fill-color:var(--accent)}
+.welcome-sub{font-size:15px;color:var(--muted);text-align:center;max-width:500px;line-height:1.7;margin-bottom:36px}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:600px;width:100%}
+.starter{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;text-align:left;transition:all .2s;position:relative;overflow:hidden}
+.starter::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:0;transition:opacity .2s}
+.starter:hover::before{opacity:.05}
+.starter:hover{border-color:rgba(0,212,160,.4);transform:translateY(-2px)}
+.starter-icon{font-size:18px;margin-bottom:6px;position:relative}
+.starter-text{font-size:13px;color:var(--text);font-weight:500;line-height:1.4;position:relative}
+.starter-sub{font-size:11.5px;color:var(--muted);margin-top:2px;position:relative}
+.upload-hint{margin-top:24px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.upload-hint svg{width:14px;height:14px;color:var(--gold)}
+
+/* ── CHAT ── */
+#chatArea{flex:1;overflow-y:auto;padding:24px;display:none;flex-direction:column;gap:20px;scroll-behavior:smooth}
+#chatArea.active{display:flex}
+.message{display:flex;gap:12px;max-width:820px;width:100%;margin:0 auto;animation:msgIn .25s ease-out}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.message.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:2px}
+.msg-avatar.ai{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:'Syne',sans-serif}
+.msg-avatar.user{background:linear-gradient(135deg,var(--accent2),#a855f7);color:#fff;font-family:'Syne',sans-serif}
+.msg-content{max-width:75%}
+.msg-bubble{padding:13px 16px;border-radius:14px;font-size:14px;line-height:1.7}
+.message.ai .msg-bubble{background:var(--ai-bubble);border:1px solid var(--border);border-radius:4px 14px 14px 14px}
+.message.user .msg-bubble{background:var(--user-bubble);border:1px solid rgba(108,99,255,.3);border-radius:14px 4px 14px 14px}
+.msg-label{font-size:11px;color:var(--muted);margin-bottom:4px;padding:0 2px}
+.message.user .msg-label{text-align:right}
+.msg-bubble strong{color:var(--accent);font-weight:600}
+.msg-bubble em{color:var(--gold);font-style:normal;font-weight:500}
+.msg-bubble code{background:rgba(255,255,255,.07);border-radius:4px;padding:1px 5px;font-size:12.5px;font-family:monospace}
+.msg-bubble ul,.msg-bubble ol{padding-left:18px;margin:8px 0}
+.msg-bubble li{margin-bottom:4px}
+.msg-bubble h3{color:var(--accent);font-size:14px;font-weight:600;margin:10px 0 4px}
+.msg-bubble h2{color:var(--text);font-size:16px;font-weight:700;margin:12px 0 6px}
+.msg-bubble p{margin-bottom:8px}
+.msg-bubble p:last-child{margin-bottom:0}
+.typing-indicator{display:flex;gap:5px;padding:14px 16px;background:var(--ai-bubble);border:1px solid var(--border);border-radius:4px 14px 14px 14px;width:fit-content}
+.typing-dot{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:blink 1.2s infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+
+/* ── INPUT ── */
+#inputArea{padding:14px 24px 18px;background:var(--bg);border-top:1px solid var(--border)}
+.input-wrapper{max-width:820px;margin:0 auto}
+.input-row{display:flex;gap:10px;align-items:flex-end}
+.input-box{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;resize:none;outline:none;min-height:48px;max-height:140px;transition:border-color .2s;line-height:1.6}
+.input-box:focus{border-color:rgba(0,212,160,.5)}
+.input-box::placeholder{color:var(--muted)}
+.send-btn{width:44px;height:44px;background:linear-gradient(135deg,var(--accent),#00b88a);border:none;border-radius:12px;color:#000;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.send-btn:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed}
+.send-btn svg{width:18px;height:18px}
+.attach-btn{width:44px;height:44px;background:var(--surface);border:1px solid var(--border);border-radius:12px;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.attach-btn:hover{border-color:var(--gold);color:var(--gold)}
+.attach-btn svg{width:18px;height:18px}
+.input-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--muted)}
+.file-pill{display:inline-flex;align-items:center;gap:5px;background:rgba(240,184,66,.1);border:1px solid rgba(240,184,66,.25);border-radius:50px;padding:3px 10px;font-size:11px;color:var(--gold)}
+.file-pill button{background:none;border:none;color:var(--gold);cursor:pointer;font-size:14px;line-height:1;padding:0 0 0 3px}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 18px;font-size:13px;color:var(--text);z-index:9999;animation:toastIn .3s ease;pointer-events:none;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ══ SETTINGS MODAL ══ -->
+<div id="settingsModal">
+  <div class="settings-card">
+    <div class="settings-hd">
+      <div class="settings-hd-title">⚙️ Settings</div>
+      <button class="settings-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="s-section">
+        <div class="s-label">Profile</div>
+        <div class="s-row">
+          <div class="s-field-label">Your Name</div>
+          <input class="s-input" id="s-name" placeholder="e.g. Adarsh">
+        </div>
+        <div class="s-row">
+          <div class="s-field-label">Handle / Role</div>
+          <input class="s-input" id="s-handle" placeholder="e.g. @adarshpandey">
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">AI Persona</div>
+        <div class="s-field-label" style="margin-bottom:8px">Quick presets</div>
+        <div class="persona-pills">
+          <div class="ppill on" onclick="setPersona(this,'career')">🎯 Career Mentor</div>
+          <div class="ppill" onclick="setPersona(this,'startup')">🚀 Startup Advisor</div>
+          <div class="ppill" onclick="setPersona(this,'medical')">🏥 Medical / Dental</div>
+          <div class="ppill" onclick="setPersona(this,'tech')">💻 Tech Coach</div>
+          <div class="ppill" onclick="setPersona(this,'custom')">✏️ Custom</div>
+        </div>
+        <div class="s-row">
+          <div class="s-field-label">System Prompt (AI behaviour)</div>
+          <textarea class="s-input" id="s-system" placeholder="Describe how the AI should behave..."></textarea>
+          <div class="s-hint">Controls the AI's personality and expertise. Customize for any use case.</div>
+        </div>
+      </div>
+      <div class="s-section">
+        <div class="s-label">Danger Zone</div>
+        <button class="btn-danger" onclick="clearHistory()">🗑️ Clear All Chat History</button>
+      </div>
+      <button class="btn-save" onclick="saveSettings()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<div id="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">✦</div>
+      <div class="logo-text">AI Career Cortex <span>by Adarsh Pandey</span></div>
+    </div>
+    <button class="new-chat-btn" onclick="newChat()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+      New Conversation
+    </button>
+  </div>
+  <div class="chat-history" id="historyList">
+    <div class="history-label">Conversations</div>
+    <div class="no-history">No chats yet — start one above!</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sb-footer-btns">
+      <button class="sb-icon-btn" onclick="openSettings()">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        Settings
+      </button>
+    </div>
+    <div class="user-card">
+      <div class="avatar" id="sidebarAvatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="sidebarName">Adarsh</div>
+        <div class="user-tag" id="sidebarHandle">@adarshpandey</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+  <div id="welcome">
+    <div class="welcome-badge"><span></span> AI-Powered Career Intelligence</div>
+    <h1 class="welcome-title">Hello Aspirant,<br>Let's figure this<br><span class="welcome-name">out together!</span></h1>
+    <p class="welcome-sub">Your personal AI mentor for skill roadmaps, career strategy, R&D trends, and professional growth — crafted for ambitious minds.</p>
+    <div class="starters">
+      <div class="starter" onclick="sendStarter('Build me a personalized 6-month career roadmap based on my current skills and goals')">
+        <div class="starter-icon">🗺️</div>
+        <div class="starter-text">6-Month Career Roadmap</div>
+        <div class="starter-sub">Tailored step-by-step plan</div>
+      </div>
+      <div class="starter" onclick="sendStarter('Analyze my resume and give me detailed feedback on how to improve it for my target role')">
+        <div class="starter-icon">📄</div>
+        <div class="starter-text">Resume Analysis</div>
+        <div class="starter-sub">Share details or upload PDF</div>
+      </div>
+      <div class="starter" onclick="sendStarter('What are the most in-demand skills I should learn next for strong career growth in 2025?')">
+        <div class="starter-icon">⚡</div>
+        <div class="starter-text">Skills to Learn Next</div>
+        <div class="starter-sub">Based on market demand</div>
+      </div>
+      <div class="starter" onclick="sendStarter('What are the latest R&D trends and future opportunities in my field that I should know about?')">
+        <div class="starter-icon">🔬</div>
+        <div class="starter-text">R&D Trends & Insights</div>
+        <div class="starter-sub">Future-proof your career</div>
+      </div>
+    </div>
+    <div class="upload-hint">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+      Attach your resume PDF using the 📎 button for personalized analysis
+    </div>
+  </div>
+
+  <div id="chatArea"></div>
+
+  <div id="inputArea">
+    <div class="input-wrapper">
+      <div class="input-row">
+        <label class="attach-btn" title="Attach PDF resume">
+          <input type="file" id="fileInput" accept=".pdf" style="display:none" onchange="handleFile(event)">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>
+        </label>
+        <textarea class="input-box" id="inputBox" placeholder="Ask about career paths, skills, salary, interviews, industry trends..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+      <div class="input-meta">
+        <div id="filePill"></div>
+        <span>Powered by Claude AI · Verify critical decisions independently.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── PERSONAS ──
+const PERSONAS = {
+  career:`You are an expert AI Career Mentor. You specialize in career development, skill roadmaps, job market trends, salary negotiation, resume review, LinkedIn optimization, and professional growth. Be direct, specific, and actionable. Use structured formatting with headers, bullet points, and timelines. Always give concrete next steps.`,
+  startup:`You are a seasoned Startup Advisor and Entrepreneur. You help people navigate startup careers, find co-founders, understand equity, raise funding, and build products. Combine real-world experience with strategic thinking. Be candid, data-driven, and inspiring.`,
+  medical:`You are a Career Mentor specializing in medical and healthcare professionals (including dentistry). You understand career paths in medicine, dentistry, research, health-tech, and clinical leadership. Help with career transitions, academic publishing, research opportunities, and leveraging clinical expertise in non-clinical roles.`,
+  tech:`You are a Tech Career Coach with deep expertise in software engineering, data science, AI/ML, and product management careers. You know what top tech companies look for, how to ace technical interviews, and how to negotiate offers. Be technical, precise, and current.`,
+  custom:``
+};
+const DEFAULT_SYSTEM = PERSONAS.career;
+
+// ── STATE ──
+let sessions = JSON.parse(localStorage.getItem('acc_sessions') || '[]');
+let activeId = null;
+let attachedFile = null;
+let isLoading = false;
+let settings = JSON.parse(localStorage.getItem('acc_settings') || 'null') || {
+  name:'Adarsh', handle:'@adarshpandey', system:DEFAULT_SYSTEM
+};
+
+function getId(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function saveSession(){ localStorage.setItem('acc_sessions',JSON.stringify(sessions)); }
+
+// ── BOOT ──
+function boot(){
+  applySettings();
+  renderHistory();
+  setTimeout(()=>document.getElementById('inputBox').focus(),300);
+}
+
+function applySettings(){
+  document.getElementById('sidebarName').textContent = settings.name||'Adarsh';
+  document.getElementById('sidebarHandle').textContent = settings.handle||'@adarshpandey';
+  document.getElementById('sidebarAvatar').textContent = (settings.name||'A')[0].toUpperCase();
+}
+
+// ── SETTINGS ──
+function openSettings(){
+  document.getElementById('s-name').value = settings.name||'';
+  document.getElementById('s-handle').value = settings.handle||'';
+  document.getElementById('s-system').value = settings.system||DEFAULT_SYSTEM;
+  document.getElementById('settingsModal').classList.add('open');
+}
+function closeSettings(){ document.getElementById('settingsModal').classList.remove('open'); }
+
+function setPersona(el,key){
+  document.querySelectorAll('.ppill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');
+  if(key!=='custom') document.getElementById('s-system').value=PERSONAS[key];
+}
+
+function saveSettings(){
+  settings.name = document.getElementById('s-name').value.trim()||'Adarsh';
+  settings.handle = document.getElementById('s-handle').value.trim()||'@adarshpandey';
+  settings.system = document.getElementById('s-system').value.trim()||DEFAULT_SYSTEM;
+  localStorage.setItem('acc_settings',JSON.stringify(settings));
+  applySettings();
+  closeSettings();
+  showToast('Settings saved ✓');
+}
+
+function clearHistory(){
+  if(!confirm('Clear all conversations? This cannot be undone.')) return;
+  sessions=[]; activeId=null;
+  saveSession();
+  renderHistory();
+  document.getElementById('welcome').style.display='';
+  const ca=document.getElementById('chatArea');
+  ca.className=''; ca.innerHTML='';
+  closeSettings();
+  showToast('History cleared');
+}
+
+// ── CHAT ──
+function newChat(){
+  const id=getId();
+  sessions.unshift({id,title:'New conversation',messages:[]});
+  activeId=id;
+  saveSession();
+  renderHistory();
+  document.getElementById('welcome').style.display='none';
+  const ca=document.getElementById('chatArea');
+  ca.className='active'; ca.innerHTML='';
+  document.getElementById('inputBox').focus();
+}
+
+function switchChat(id){
+  activeId=id;
+  renderHistory();
+  const s=sessions.find(s=>s.id===id);
+  if(!s) return;
+  document.getElementById('welcome').style.display='none';
+  const ca=document.getElementById('chatArea');
+  ca.className='active'; ca.innerHTML='';
+  s.messages.forEach(m=>appendBubble(m.role,m.content,false));
+  ca.scrollTop=ca.scrollHeight;
+}
+
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!sessions.length){
+    list.innerHTML='<div class="history-label">Conversations</div><div class="no-history">No chats yet — start one above!</div>';
+    return;
+  }
+  let html='<div class="history-label">Conversations</div>';
+  sessions.forEach(s=>{
+    const cls=s.id===activeId?'history-item active':'history-item';
+    const t=s.title.length>34?s.title.slice(0,34)+'…':s.title;
+    html+=`<div class="${cls}" onclick="switchChat('${s.id}')">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+      <span class="history-item-text">${t}</span>
+    </div>`;
+  });
+  list.innerHTML=html;
+}
+
+function parseMarkdown(text){
+  return text
+    .replace(/###\s(.+)/g,'<h3>$1</h3>')
+    .replace(/##\s(.+)/g,'<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/`(.+?)`/g,'<code>$1</code>')
+    .replace(/\n\n/g,'</p><p>')
+    .replace(/\n- /g,'<br>• ')
+    .replace(/\n(\d+)\. /g,(m,n)=>`<br>${n}. `)
+    .replace(/^/,'<p>').replace(/$/,'</p>')
+    .replace(/<p><\/p>/g,'')
+    .replace(/<p>(<h[23]>)/g,'$1')
+    .replace(/(<\/h[23]>)<\/p>/g,'$1');
+}
+
+function appendBubble(role,content,animate=true){
+  const ca=document.getElementById('chatArea');
+  const div=document.createElement('div');
+  div.className=`message ${role}`;
+  const label=role==='user'?(settings.name||'You'):'AI Mentor';
+  const uAvatar=(settings.name||'A')[0].toUpperCase();
+  const avatar=role==='user'?uAvatar:'✦';
+  const parsed=role==='assistant'?parseMarkdown(content):content.replace(/\n/g,'<br>');
+  div.innerHTML=`
+    <div class="msg-avatar ${role}">${avatar}</div>
+    <div class="msg-content">
+      <div class="msg-label">${label}</div>
+      <div class="msg-bubble">${parsed}</div>
+    </div>`;
+  ca.appendChild(div);
+  if(animate) ca.scrollTop=ca.scrollHeight;
+}
+
+function showTyping(){
+  const ca=document.getElementById('chatArea');
+  const div=document.createElement('div');
+  div.id='typing'; div.className='message ai';
+  div.innerHTML=`
+    <div class="msg-avatar ai">✦</div>
+    <div class="msg-content">
+      <div class="msg-label">AI Mentor</div>
+      <div class="typing-indicator">
+        <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+      </div>
+    </div>`;
+  ca.appendChild(div);
+  ca.scrollTop=ca.scrollHeight;
+}
+function removeTyping(){ const t=document.getElementById('typing'); if(t) t.remove(); }
+
+async function sendMessage(){
+  if(isLoading) return;
+  const box=document.getElementById('inputBox');
+  const text=box.value.trim();
+  if(!text) return;
+
+  if(!activeId) newChat();
+  const s=sessions.find(s=>s.id===activeId);
+  if(!s) return;
+
+  box.value=''; autoResize(box);
+  s.messages.push({role:'user',content:text});
+  appendBubble('user',text);
+
+  if(s.title==='New conversation'){
+    s.title=text.slice(0,42);
+    renderHistory();
+  }
+
+  saveSession();
+  isLoading=true;
+  document.getElementById('sendBtn').disabled=true;
+  showTyping();
+
+  try{
+    const msgs=s.messages.slice(-14).map(m=>({role:m.role,content:m.content}));
+
+    // ✅ Calls Netlify Function — API key is hidden on the server, never in browser
+    const res=await fetch('/.netlify/functions/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({messages:msgs, system:settings.system||DEFAULT_SYSTEM})
+    });
+
+    const data=await res.json();
+    removeTyping();
+
+    if(!res.ok) throw new Error(data.error||'Server error');
+
+    const reply=data.content?.[0]?.text||'No response received. Please try again.';
+    s.messages.push({role:'assistant',content:reply});
+    appendBubble('assistant',reply);
+    saveSession();
+
+  }catch(err){
+    removeTyping();
+    const errMsg=`⚠️ ${err.message||'Something went wrong. Please try again.'}`;
+    s.messages.push({role:'assistant',content:errMsg});
+    appendBubble('assistant',errMsg);
+    saveSession();
+  }
+
+  isLoading=false;
+  document.getElementById('sendBtn').disabled=false;
+  box.focus();
+}
+
+function sendStarter(text){
+  newChat();
+  setTimeout(()=>{ document.getElementById('inputBox').value=text; sendMessage(); },100);
+}
+function handleKey(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMessage(); } }
+function autoResize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,140)+'px'; }
+
+function handleFile(e){
+  const file=e.target.files[0];
+  if(!file) return;
+  attachedFile=file;
+  document.getElementById('filePill').innerHTML=
+    `<span class="file-pill">📄 ${file.name} <button onclick="removeFile()">×</button></span>`;
+  showToast('Resume attached — now ask me to analyze it!');
+}
+function removeFile(){
+  attachedFile=null;
+  document.getElementById('filePill').innerHTML='';
+  document.getElementById('fileInput').value='';
+}
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+document.getElementById('settingsModal').addEventListener('click',function(e){
+  if(e.target===this) closeSettings();
+});
+
+boot();
+</script>
+</body>
+</html>
